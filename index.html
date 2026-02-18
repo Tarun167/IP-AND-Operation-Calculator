@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP AND Operation for ARP Networking</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0ea5e9;
+}
+
+.output {
+    margin-top: 20px;
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    overflow-x: auto;
+    line-height: 1.6;
+}
+
+.success { color: #4ade80; font-weight: bold; }
+.danger { color: #f87171; font-weight: bold; }
+
+hr {
+    border: 0.5px solid #334155;
+    margin: 15px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>IP AND Operation for ARP Networking</h1>
+
+    <input type="text" id="sourceIP" placeholder="Source IP (e.g. 192.168.1.10)">
+    <input type="text" id="destIP" placeholder="Destination IP (e.g. 192.168.1.20)">
+    <input type="text" id="subnetMask" placeholder="Subnet Mask (e.g. 255.255.255.0)">
+    
+    <button onclick="calculate()">Calculate</button>
+
+    <div id="result" class="output"></div>
+</div>
+
+<script>
+function toBinary(ip) {
+    return ip.split('.').map(octet =>
+        parseInt(octet).toString(2).padStart(8, '0')
+    );
+}
+
+function andOperation(ipBin, maskBin) {
+    return ipBin.map((octet, i) => {
+        let result = "";
+        for (let j = 0; j < 8; j++) {
+            result += (octet[j] === "1" && maskBin[i][j] === "1") ? "1" : "0";
+        }
+        return result;
+    });
+}
+
+function calculate() {
+    const sourceIP = document.getElementById("sourceIP").value.trim();
+    const destIP = document.getElementById("destIP").value.trim();
+    const subnetMask = document.getElementById("subnetMask").value.trim();
+
+    if (!sourceIP || !destIP || !subnetMask) {
+        alert("Fill all fields.");
+        return;
+    }
+
+    const sourceBin = toBinary(sourceIP);
+    const destBin = toBinary(destIP);
+    const maskBin = toBinary(subnetMask);
+
+    const sourceNet = andOperation(sourceBin, maskBin);
+    const destNet = andOperation(destBin, maskBin);
+
+    let output = "";
+
+    output += "<strong>Source IP Binary:</strong><br>" + sourceBin.join('.') + "<br><br>";
+    output += "<strong>Destination IP Binary:</strong><br>" + destBin.join('.') + "<br><br>";
+    output += "<strong>Subnet Mask Binary:</strong><br>" + maskBin.join('.') + "<br><hr>";
+
+    output += "<strong>AND Operation (Source & Mask):</strong><br>";
+    for (let i = 0; i < 4; i++) {
+        output += sourceBin[i] + " AND " + maskBin[i] + " = " + sourceNet[i] + "<br>";
+    }
+
+    output += "<br><strong>AND Operation (Destination & Mask):</strong><br>";
+    for (let i = 0; i < 4; i++) {
+        output += destBin[i] + " AND " + maskBin[i] + " = " + destNet[i] + "<br>";
+    }
+
+    output += "<hr>";
+    output += "<strong>Source Network ID:</strong> " + sourceNet.join('.') + "<br>";
+    output += "<strong>Destination Network ID:</strong> " + destNet.join('.') + "<br><br>";
+
+    if (sourceNet.join('.') === destNet.join('.')) {
+        output += '<div class="success">Result: SAME NETWORK → ARP will resolve directly.</div>';
+    } else {
+        output += '<div class="danger">Result: DIFFERENT NETWORK → Router required.</div>';
+    }
+
+    document.getElementById("result").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
